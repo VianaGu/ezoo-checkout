@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importar do UpSeller</title>
+<style>
+  :root { --bg: #f2f4f3; --text: #111a16; --ok: #0b7a3e; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d1311; --text: #eef3f1; --ok: #4ade80; } }
+  :root[data-theme="dark"] { --bg: #0d1311; --text: #eef3f1; --ok: #4ade80; }
+  body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  b { color: var(--ok); }
+</style>
+</head>
+<body>
+<h1>Checkout · importando vínculos do UpSeller</h1>
+<p><button id="abrir" style="font-size:16px;padding:10px 16px">Abrir o UpSeller (Gerenciar Mapeamento)</button></p>
+<p id="st">Aguardando dados da página do UpSeller… (pode deixar esta janela aberta)</p>
+<script>
+  // Ponte: a página do UpSeller (aberta na sessão do usuário) manda os vínculos por postMessage;
+  // esta página (mesma origem do Checkout) grava no servidor local com a chave temporária.
+  const ORIGIN = 'https://app.upseller.com';
+  let total = 0;
+  window.addEventListener('message', async ev => {
+    if (ev.origin !== ORIGIN || !ev.data || ev.data.type !== 'ezoo-upseller-rows') return;
+    const { key, rows, final, id } = ev.data;
+    try {
+      const r = await fetch('/api/import/upseller-mappings', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Import-Key': key }, body: JSON.stringify({ rows, final }) });
+      const j = await r.json();
+      total += rows.length;
+      document.getElementById('st').innerHTML = final ? `<b>Concluído.</b> ${JSON.stringify(j)}` : `Recebidos ${total} vínculos…`;
+      ev.source.postMessage({ type: 'ezoo-ack', id, ok: r.ok, result: j }, ev.origin);
+    } catch (e) { ev.source.postMessage({ type: 'ezoo-ack', id, ok: false, error: String(e) }, ev.origin); }
+  });
+  document.getElementById('abrir').onclick = () => window.open(ORIGIN + '/pt/products/manage-mapping/store-sku-mapping', 'upsellerMapeamento');
+</script>
+</body>
+</html>

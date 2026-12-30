@@ -1,0 +1,21 @@
+{
+  "name": "checkout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Checkout — conferência física, kits e etiquetas",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "app": "node --disable-warning=ExperimentalWarning src/launcher.ts --servidor",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "har:schema": "node tools/har-schema.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "postinstall": "node tools/patch-treeunfe.mjs"
+  },
+  "dependencies": {
+    "@treeunfe/nfe": "2.6.6"
+  }
+}

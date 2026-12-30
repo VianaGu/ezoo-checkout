@@ -1,0 +1,25 @@
+# Nunca versionar capturas, segredos ou banco
+*.har
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+estacao-servidor.txt
+dist/
+.claude/
+.tts_open_toolkit/
+MAPA.md
+docs/
+*.zip
+*.xlsx
+*.pfx
+*.p12
+*.pem
+*.key
+*.log
+*.sqlite*
+tmp-*

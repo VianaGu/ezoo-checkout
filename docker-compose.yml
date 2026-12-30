@@ -1,0 +1,13 @@
+# NAO TESTADO. Alternativa ao iniciar-checkout.bat para quem preferir Docker.
+services:
+  ezoo-checkout:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      ORDER_PROVIDER: mock
+    volumes:
+      - ezoo-data:/data
+    restart: unless-stopped
+volumes:
+  ezoo-data:
